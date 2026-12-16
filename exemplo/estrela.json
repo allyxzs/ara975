@@ -1,0 +1,10 @@
+{
+  "raio_estrela_solar": 0.8,
+  "massa_estrela_solar": 0.85,
+  "luminosidade_solar": 0.45,
+  "raio_planeta_terrestre": 1.6,
+  "periodo_dias": 21.4,
+  "duracao_transito_horas": 3.1,
+  "ruido_ppm": 140,
+  "dias_observados": 70
+}
