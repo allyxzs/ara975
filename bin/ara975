@@ -1,0 +1,8 @@
+#!/bin/sh
+# Lançador do ARA 975 — usa o binário de release ou compila com cargo (zero crates).
+set -eu
+RAIZ=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+BIN="$RAIZ/target/release/ara975"
+if [ -x "$BIN" ]; then exec "$BIN" "$@"; fi
+cd "$RAIZ"
+exec cargo run --release --quiet -- "$@"
