@@ -1,0 +1,18 @@
+[package]
+name = "ara975"
+version = "1.0.0"
+edition = "2021"
+description = "ARA 975 Exoplanetas — curva de luz simulada, trânsito, dobra de fase e zona habitável de brinquedo, local e sem crates externas"
+license = "MIT"
+
+[lib]
+name = "ara975"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ara975"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+debug = false
