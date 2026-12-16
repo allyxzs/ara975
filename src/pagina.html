@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARA 975 — Exoplanetas</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#070b1e;color:#e8ecff}
+header{padding:18px 28px 4px;display:flex;gap:18px;align-items:center}h1{margin:0;font-size:30px;color:#f3e9c8}
+.sub{color:#aab6e8}.aviso{background:#2a2110;border:1px solid #e8b34b;color:#f3e9c8;padding:8px 14px;border-radius:8px;margin:10px 28px}
+main{display:grid;grid-template-columns:340px 1fr;gap:18px;padding:8px 28px 28px}@media(max-width:900px){main{grid-template-columns:1fr}}
+.ceu{position:relative;background:radial-gradient(circle at 78% 22%,#1d2a5e,#070b1e 65%);border:1px solid #3a4a8a;border-radius:14px;min-height:330px;overflow:hidden}
+.estrela{position:absolute;right:15%;top:16%;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#fff6d8,#e8b34b 70%,#b97e1e);box-shadow:0 0 60px #e8b34b88}
+.planeta{position:absolute;right:calc(15% + 26px);top:calc(16% + 26px);width:22px;height:22px;border-radius:50%;background:#223;animation:transito 7s linear infinite}
+@keyframes transito{0%{transform:translateX(-150px)}45%,55%{transform:translateX(0)}100%{transform:translateX(150px)}}
+.telescopio{position:absolute;left:36px;bottom:54px;font-size:96px;transform:rotate(-18deg);filter:drop-shadow(0 8px 8px #000)}
+.chao{position:absolute;left:0;right:0;bottom:0;height:46px;background:#101736;border-top:2px solid #3a4a8a}
+.painel{background:#0e1533;border:1px solid #3a4a8a;border-radius:14px;padding:16px}
+label{display:block;margin:12px 0 4px;color:#cdd7ff}input[type=range]{width:100%;accent-color:#e8b34b}
+button{background:#e8b34b;color:#1a1405;border:0;padding:10px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:14px}
+canvas{width:100%;height:280px;background:#0b1026;border:1px solid #3a4a8a;border-radius:10px}
+.num{font-family:ui-monospace,monospace;color:#7fd4ff}footer{padding:0 28px 22px;color:#8b97c9}
+</style></head><body>
+<header><div style="font-size:44px">🔭</div><div><h1>ARA 975 — Exoplanetas</h1><div class="sub">Mundos distantes detectados e caracterizados — pelo mergulho da luz</div></div></header>
+<p class="aviso">⚠ <b>Simulação rotulada:</b> estrela e planeta fictícios, curva de luz procedural. Não é observação real nem descoberta de verdade.</p>
+<main>
+<section class="ceu"><div class="estrela"></div><div class="planeta"></div><div class="telescopio">🔭</div><div class="chao"></div></section>
+<section class="painel">
+<label>Raio do planeta: <span class="num" id="vr">2,4 R⊕</span></label><input id="raio" type="range" min="0.5" max="12" step="0.1" value="2.4">
+<label>Período orbital: <span class="num" id="vp">12,7 dias</span></label><input id="periodo" type="range" min="3" max="28" step="0.1" value="12.7">
+<label>Ruído da medida: <span class="num" id="vn">180 ppm</span></label><input id="ruido" type="range" min="20" max="900" step="10" value="180">
+<button id="btn">Observar (simulação)</button>
+<p id="resumo">Carregando a demo…</p>
+<canvas id="curva" width="900" height="280"></canvas>
+</section></main>
+<footer>Local e privado em 127.0.0.1:9750 · zero dependências · método do trânsito + dobra de fase (BLS de brinquedo)</footer>
+<script>
+const $=id=>document.getElementById(id);
+function rotulos(){$("vr").textContent=(+$("raio").value).toLocaleString("pt-BR")+" R⊕";$("vp").textContent=(+$("periodo").value).toLocaleString("pt-BR")+" dias";$("vn").textContent=$("ruido").value+" ppm";}
+function desenhar(curva){const c=$("curva"),x=c.getContext("2d");x.clearRect(0,0,900,280);
+ const fs=curva.map(p=>p[1]),mn=Math.min(...fs),mx=Math.max(...fs),tmax=curva[curva.length-1][0];
+ x.strokeStyle="#3a4a8a";x.strokeRect(40,14,840,232);x.beginPath();x.strokeStyle="#7fd4ff";x.lineWidth=1.6;
+ curva.forEach((p,i)=>{const px=40+p[0]/tmax*840,py=14+(mx-p[1])/(mx-mn)*232;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();
+ x.fillStyle="#cdd7ff";x.font="14px monospace";x.fillText("fluxo (ppm) × tempo (dias) — mergulhos = trânsitos",44,268);}
+function mostrar(r){$("resumo").innerHTML=`Profundidade <b class="num">${Math.round(r.profundidade_ppm)} ppm</b> · período detectado <b class="num">${r.periodo_detectado_dias.toFixed(2)} d</b> · SNR <b class="num">${r.snr.toFixed(1)}</b><br>Órbita ${r.distancia_ua.toFixed(3)} UA · Teq ${Math.round(r.temp_equilibrio_k)} K · zona habitável ${r.zona_habitavel_ua[0]}–${r.zona_habitavel_ua[1]} UA → ${r.na_zona_habitavel?"<b>dentro</b>":"fora"}<br>${r.veredito}`;desenhar(r.curva);}
+async function demo(){mostrar(await (await fetch("/api/demo")).json());}
+$("btn").onclick=async()=>{const corpo={raio_planeta_terrestre:+$("raio").value,periodo_dias:+$("periodo").value,ruido_ppm:+$("ruido").value,dias_observados:Math.max(38,+$("periodo").value*2.2)};
+ mostrar(await (await fetch("/api/analisar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)})).json());};
+["raio","periodo","ruido"].forEach(id=>$(id).oninput=rotulos);rotulos();demo();
+</script></body></html>
